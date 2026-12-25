@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Play from "./Play";
 import Talk from "./Talk";
+import { API_URL, wsUrl } from "./config";
 
 type Ball = { seq: number; innings: number; over: number; ball: number; batter: string; bowler: string;
   runsBatter: number; runsExtras: number; extrasType: string | null; wicket: boolean;
@@ -21,16 +22,15 @@ function App() {
     async function connect() {
       try {
         if (last < 0) {
-          const [match] = await (await fetch("/api/matches")).json();
+          const [match] = await (await fetch(`${API_URL}/api/matches`)).json();
           last = Math.max(match.lastSeq - 30, 0);
         }
       } catch { retry(); return; }
       if (stopped) return;
-      const scheme = location.protocol === "https:" ? "wss" : "ws";
-      socket = new WebSocket(`${scheme}://${location.host}/ws?matchId=demo&since=${last}`);
+      socket = new WebSocket(wsUrl(`/ws?matchId=demo&since=${last}`));
       socket.onopen = () => {
         setOnline(true); delay = 500;
-        fetch(`/api/matches/demo/commentary?since=${last}`).then((r) => r.json())
+        fetch(`${API_URL}/api/matches/demo/commentary?since=${last}`).then((r) => r.json())
           .then((rows) => setNotes((n) => ({ ...n, ...Object.fromEntries(rows.map((x: any) => [x.ballSeq, x.text])) }))).catch(() => {});
       };
       socket.onclose = () => { setOnline(false); retry(); };

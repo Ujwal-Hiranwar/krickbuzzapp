@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "./config";
 
 async function post(path: string, body: unknown) {
   let token: string | undefined;
   try { token = JSON.parse(localStorage.getItem("kb") || "null")?.token; } catch { /* ignore */ }
   if (!token) throw new Error("Log in first");
-  const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+  const res = await fetch(`${API_URL}${path}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
   return data;
@@ -16,7 +17,7 @@ export default function Talk() {
   const [answer, setAnswer] = useState("");
 
   useEffect(() => {
-    fetch("/api/matches/demo/chat").then((r) => r.json()).then((rows) => setMsgs(rows.reverse())).catch(() => {});
+    fetch(`${API_URL}/api/matches/demo/chat`).then((r) => r.json()).then((rows) => setMsgs(rows.reverse())).catch(() => {});
     const on = (e: Event) => setMsgs((m) => {
       const c = (e as CustomEvent).detail;
       return m.some((x) => x.id === c.id) ? m : [...m, c].slice(-50);

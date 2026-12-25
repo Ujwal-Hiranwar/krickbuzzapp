@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "./config";
 
 async function api(path: string, token?: string, body?: unknown) {
-  const res = await fetch(path, {
+  const res = await fetch(`${API_URL}${path}`, {
     method: body ? "POST" : "GET",
     headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: body ? JSON.stringify(body) : undefined,
